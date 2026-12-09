@@ -1,0 +1,22 @@
+name: external-secrets
+home: https://github.com/external-secrets/external-secrets
+sources: []
+version: 2.5.0-2
+description: External secrets management for Kubernetes
+keywords:
+    - kubernetes-external-secrets
+    - secrets
+maintainers:
+    - name: mcavoyk
+      email: kellinmcavoy@gmail.com
+      url: ""
+icon: https://raw.githubusercontent.com/external-secrets/external-secrets/main/assets/eso-logo-large.png
+apiversion: v2
+condition: ""
+tags: ""
+appversion: v2.5.0
+deprecated: false
+annotations: {}
+kubeversion: '>=1.19'
+dependencies: []
+type: application

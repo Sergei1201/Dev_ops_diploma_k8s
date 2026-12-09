@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mock-prometheus
+  namespace: prod
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mock-prometheus
+  template:
+    metadata:
+      labels:
+        app: mock-prometheus
+    spec:
+      containers:
+      - name: mock
+        image: python:3.11-alpine
+        command: ["python", "-c"]
+        args:
+        - |
+          from http.server import BaseHTTPRequestHandler, HTTPServer
+          import json
+          class MockPrometheus(BaseHTTPRequestHandler):
+              def do_POST(self):
+                  # Handle Grafana's POST request for queries
+                  self.send_response(200)
+                  self.send_header('Content-type', 'application/json')
+                  self.end_headers()
+                  # Return fake time-series data
+                  response = {
+                      "status": "success",
+                      "data": {
+                          "resultType": "matrix",
+                          "result": [
+                              {
+                                  "metric": {"pod": "webapp"},
+                                  "values": [[1700000000, "0.05"], [1700000060, "0.04"], [1700000120, "0.06"]]
+                              },
+                              {
+                                  "metric": {"pod": "grafana"},
+                                  "values": [[1700000000, "0.02"], [1700000060, "0.03"], [1700000120, "0.01"]]
+                              },
+                              {
+                                  "metric": {"pod": "loki"},
+                                  "values": [[1700000000, "0.01"], [1700000060, "0.01"], [1700000120, "0.02"]]
+                              }
+                          ]
+                      }
+                  }
+                  self.wfile.write(json.dumps(response).encode())
+             
+              def do_GET(self):
+                  # Handle GET requests (for Save & test)
+                  self.send_response(200)
+                  self.send_header('Content-type', 'application/json')
+                  self.end_headers()
+                  self.wfile.write(json.dumps({"status": "success", "data": {}}).encode())
+         
+          HTTPServer(('0.0.0.0', 9090), MockPrometheus).serve_forever()
+        resources:
+          requests: {memory: "10Mi", cpu: "10m"}
+          limits: {memory: "20Mi", cpu: "50m"}
