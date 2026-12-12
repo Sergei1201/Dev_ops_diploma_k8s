@@ -34,7 +34,7 @@ class ESOInstaller(BaseInstaller):
              "--namespace", eso_namespace,
              "--create-namespace",
              "--set-file", "auth.json=/tmp/sa-key.json",
-             "--wait"],
+             ],
             check=True
         )
         print(f"ESO successfully installed in {eso_namespace}.")

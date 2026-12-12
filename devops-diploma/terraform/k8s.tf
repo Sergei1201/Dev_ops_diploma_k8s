@@ -8,7 +8,7 @@ resource "yandex_kubernetes_cluster" "main" {
 			zone = yandex_vpc_subnet.a.zone
 			subnet_id = yandex_vpc_subnet.a.id
 		}
-		public_ip = true
+		public_ip = false
     security_group_ids = [yandex_vpc_security_group.k8s_allow_all.id]
 	}
 
